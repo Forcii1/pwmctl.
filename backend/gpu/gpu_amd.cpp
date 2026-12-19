@@ -37,7 +37,7 @@ std::string AmdGpu::searchdrm(const std::string& vendor_id){
 }
 
 bool AmdGpu::init(){
-    path = searchpath("amdgpu");
+    path = Utils::searchpath("amdgpu");
     drm_path = searchdrm("0x1002");
 
     if (path.string() == "NONE" || drm_path.string() == "NONE") {
@@ -71,7 +71,7 @@ int AmdGpu::tempforpwmctl(){
 
 
 int AmdGpu::core_temp(){
-    return readfile(temp_edge_path)/1000;
+    return Utils::readfile(temp_edge_path)/1000;
 }
 
 int AmdGpu::hotspot_temp(){
@@ -108,11 +108,11 @@ int AmdGpu::power_w(){
 }
 
 float AmdGpu::used_vram_gb(){
-    return (readfile(used_vram_path)/10000000.0)/100.0;
+    return (Utils::readfile(used_vram_path)/10000000.0)/100.0;
 }
 
 float AmdGpu::total_vram_gb(){
-    return (readfile(total_vram_path)/10000000.0)/100.0;
+    return (Utils::readfile(total_vram_path)/10000000.0)/100.0;
 }
 
 int AmdGpu::core_clock(){

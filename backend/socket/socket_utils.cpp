@@ -6,34 +6,25 @@
 #include <sys/socket.h>
 #include <sys/un.h>
 #include <unistd.h>
+
 const std::string SOCKET_PATH= "/var/run/pwmctld.sock";
 
 
-void closesock(int sock){
+void SocketClient::closesock(int sock){
     close(sock);
 }
 
-int init(){
-    int sock = socket(AF_UNIX, SOCK_STREAM, 0);
-    if (sock < 0) {
-        perror("socket");
-        return false;
-    }
+void SocketClient::sendStatus(const nlohmann::json& status) {
+    if (!this->ws || !this->ws->is_open())
+        return;
 
-    sockaddr_un addr{};
-    addr.sun_family = AF_UNIX;
-    strncpy(addr.sun_path, SOCKET_PATH.c_str(), sizeof(addr.sun_path) - 1);
-    addr.sun_path[sizeof(addr.sun_path) - 1] = '\0'; 
+    std::string payload = status.dump();
 
-    if (connect(sock, (sockaddr*)&addr, sizeof(addr)) == -1) {
-        perror("connect");
-        closesock(sock);
-        return false;
-    }
-    return sock;
+    this->ws->text(true);
+    this->ws->write(boost::asio::buffer(payload));
 }
 
-bool send_command(const std::string& path, int value) {
+bool SocketClient::send_command(const std::string& path, int value) {
 
     std::string cmd;
     if (path.starts_with( "NVIDIASTATE")) {
@@ -79,7 +70,7 @@ bool send_command(const std::string& path, int value) {
     return true;
 }
 
-bool send_command_amdgpu(const std::string& path, int pwms[],int temps[],int length, int zrpm) {
+bool SocketClient::send_command_amdgpu(const std::string& path, int pwms[],int temps[],int length, int zrpm) {
 
     std::string cmd;
 
@@ -112,3 +103,4 @@ bool send_command_amdgpu(const std::string& path, int pwms[],int temps[],int len
     closesock(sock);
     return true;
 }
+
