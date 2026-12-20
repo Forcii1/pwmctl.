@@ -8,7 +8,7 @@
 
 bool AmdGpu::write_enable(int val){
     for (const auto& fan : fans) {
-        send_command("SET "+path.string()+"pwm"+std::to_string(fan)+"_enable",val);
+        socket_.send_command("SET "+path.string()+"pwm"+std::to_string(fan)+"_enable",val);
     }
     return 1;
 }
@@ -75,17 +75,17 @@ int AmdGpu::core_temp(){
 }
 
 int AmdGpu::hotspot_temp(){
-    return readfile(temp_junc_path)/1000;
+    return Utils::readfile(temp_junc_path)/1000;
 }
 
 int AmdGpu::vram_temp(){
-    return readfile(temp_mem_path)/1000;
+    return Utils::readfile(temp_mem_path)/1000;
 }
 
 std::vector<int>AmdGpu::fan_speed_rpm(){
     std::vector<int> speeds;
     for (const auto& fan : fans) {
-        speeds.push_back(readfile(path.string()+"fan"+std::to_string(fan)+"_input"));
+        speeds.push_back(Utils::readfile(path.string()+"fan"+std::to_string(fan)+"_input"));
     }
     return speeds;
 }
@@ -93,18 +93,18 @@ std::vector<int>AmdGpu::fan_speed_rpm(){
 std::vector<int>AmdGpu::fan_speed_percent(){
     std::vector<int> speeds;
     for (const auto& fan : fans) {
-        int speed= readfile(path.string()+"pwm"+std::to_string(fan));
+        int speed= Utils::readfile(path.string()+"pwm"+std::to_string(fan));
         speeds.push_back(int(speed/2.55));
     }
     return speeds;
 }
 
 int AmdGpu::voltage_mv(){
-    return readfile(voltage_path);
+    return Utils::readfile(voltage_path);
 }
 
 int AmdGpu::power_w(){
-    return readfile(power_path)/1000000;
+    return Utils::readfile(power_path)/1000000;
 }
 
 float AmdGpu::used_vram_gb(){
@@ -116,11 +116,11 @@ float AmdGpu::total_vram_gb(){
 }
 
 int AmdGpu::core_clock(){
-    return (readfile(core_clock_path)/1000000);
+    return (Utils::readfile(core_clock_path)/1000000);
 }
 
 int AmdGpu::mem_clock(){
-    return (readfile(mem_clock_path)/1000000);
+    return (Utils::readfile(mem_clock_path)/1000000);
 }
 
 //DOES ONLY WORK WITH OLDER VERSIONS
@@ -205,7 +205,7 @@ bool AmdGpu::setpwm2(nlohmann::json& type,nlohmann::json& curves,int pwm, std::s
         
     }
     if((memcmp(pwms_for_driver, old_pwms_for_driver, sizeof(pwms_for_driver)) != 0)){
-        send_command_amdgpu(path.string()+"device/gpu_od/fan_ctrl/fan_curve", pwms_for_driver,temps_for_driver, AMDCONTROLPOINTS,zrpm);
+        socket_.send_command_amdgpu(path.string()+"device/gpu_od/fan_ctrl/fan_curve", pwms_for_driver,temps_for_driver, AMDCONTROLPOINTS,zrpm);
         memcpy(old_pwms_for_driver, pwms_for_driver, sizeof(pwms_for_driver));
 
     }
@@ -216,10 +216,10 @@ bool AmdGpu::setpwm2(nlohmann::json& type,nlohmann::json& curves,int pwm, std::s
 int AmdGpu::old_pwm(int pwm, int fan=-1){
     if(fan>0){
         for(int i=0;i<fan;i++){
-            send_command(path.string()+"pwm"+std::to_string(fan), pwm);
+            socket_.send_command(path.string()+"pwm"+std::to_string(fan), pwm);
         }
     }else{
-        send_command(path.string()+"pwm0", pwm);
+        socket_.send_command(path.string()+"pwm0", pwm);
     }
     return true;
 }
@@ -242,7 +242,7 @@ std::vector<int> AmdGpu::get_fanslist() {
 }
 
 bool AmdGpu::change_wattage(int watt) {
-    send_command(path.string()+"power1_cap",watt*1000000);
+    socket_.send_command(path.string()+"power1_cap",watt*1000000);
     return 1;
 }
 

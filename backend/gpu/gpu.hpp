@@ -1,6 +1,8 @@
 #pragma once
 #include <vector>
 #include "../json.hpp"
+#include "../socket/socket_utils.hpp"
+#include "../utility/hwmon_utils.hpp"
 
 using json = nlohmann::json;
 class Gpu {

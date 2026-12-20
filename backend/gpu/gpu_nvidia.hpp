@@ -3,9 +3,12 @@
 #include "gpu.hpp"
 #include "gpu_nvidia_nvapi.hpp"
 
+
 class NvidiaGpu : public Gpu {
     public:
         bool init() override;
+            NvidiaGpu(SocketClient& socket) : socket_(socket) {}
+        
 
         int tempforpwmctl() override;
         
@@ -37,6 +40,7 @@ class NvidiaGpu : public Gpu {
     private:
         nvmlDevice_t device;
         NvidiaNvApi nvapi;
+        SocketClient& socket_;
         int fallback(const char* cmd);
         unsigned int get_fanslist();
         unsigned int fancount;

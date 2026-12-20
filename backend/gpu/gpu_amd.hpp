@@ -5,6 +5,8 @@ class AmdGpu : public Gpu {
     public:
         bool init() override;
 
+        AmdGpu(SocketClient& socket) : socket_(socket) {}
+        
         int tempforpwmctl() override;
         int core_temp() override;
         int hotspot_temp() override;
@@ -36,6 +38,7 @@ class AmdGpu : public Gpu {
     private:
         std::vector<int> get_fanslist();
         bool write_enable(int val);
+        SocketClient& socket_;
         std::string searchdrm(const std::string& vendor_id);
 
         std::filesystem::path path;

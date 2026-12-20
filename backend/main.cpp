@@ -29,10 +29,10 @@
 using json = nlohmann::json;
 std::atomic<bool> running(true);
 
-std::unique_ptr<Gpu> create_gpu() {
+std::unique_ptr<Gpu> create_gpu(SocketClient& socket) {
 #ifdef HAVE_NVIDIA
     {
-        auto gpu = std::make_unique<NvidiaGpu>();
+        auto gpu = std::make_unique<NvidiaGpu>(socket);
         if (gpu->init()) {
             std::cout << "Using NVIDIA GPU\n";
             return gpu;
@@ -41,7 +41,7 @@ std::unique_ptr<Gpu> create_gpu() {
 #endif
 
     {
-        auto gpu = std::make_unique<AmdGpu>();
+        auto gpu = std::make_unique<AmdGpu>(socket);
         if (gpu->init()) {
             std::cout << "Using AMD GPU\n";
             return gpu;
@@ -161,12 +161,7 @@ int main (){
     
     //vars
 
-    auto gpu = create_gpu();
 
-    if (!gpu) {
-        std::cerr << "No supported GPU found\n";
-        return 1;
-    }
     statshandler statshandler;
 
 
@@ -184,8 +179,13 @@ int main (){
         fans.emplace_back(socket, i, statshandler.config["Fans"][i]["curve"]);
     }
 
+    auto gpu = create_gpu(socket);
+
+    if (!gpu) {
+        std::cerr << "No supported GPU found\n";
+        return 1;
+    }
     int gputemp;
-    int cputemp;
 
     while (running) {
         //reload config if changes are made 
@@ -199,9 +199,7 @@ int main (){
         applyOverclock(gpu, statshandler.config);
 
         for (unsigned int i=1;i <fan0.NumOfFans;i++) {
-            int pwm =getpwm(fans,curves,std::to_string(i),gputemp,cputemp);
-            pwm=int(pwm*2.55);
-            setpwm(pwm,fanpath,std::to_string(i));
+            fans.at(i).refreshRPM(statshandler.config,  gputemp, statshandler.getcputemp());
         }
         for(unsigned int i=0;i <gpus.size();i++){
             int pwm= getpwm(gpus,curves,std::to_string(i),gputemp,cputemp);

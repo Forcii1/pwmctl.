@@ -6,6 +6,9 @@ int statshandler::updateValues(){
     cputemp = Utils::readfile(CPUtemppath)/1000;
 }
 
+int statshandler::getcputemp(){
+    return cputemp;
+}
 
 json statshandler::readConfigwhenUpdated(const std::filesystem::path config){
     

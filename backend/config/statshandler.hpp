@@ -8,6 +8,7 @@ using json = nlohmann::json;
 class statshandler {
     public:
         int updateValues();
+        int getcputemp();
         json config;
 
     
